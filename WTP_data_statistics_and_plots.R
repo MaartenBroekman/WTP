@@ -1,10 +1,8 @@
 #######################################
-## Statistics of WTP data
-## Maarten Broekman
-## 24-06-2026
+## Statistics and plots of WTP data
 #######################################
 
-packages<-c("sf", "rnaturalearth", "rnaturalearthdata", "tidyverse", "patchwork", "rphylopic")
+packages<-c("sf", "rnaturalearth", "tidyverse", "patchwork", "rphylopic")
 
 #Install packages
 #install.packages(packages)
@@ -12,31 +10,10 @@ packages<-c("sf", "rnaturalearth", "rnaturalearthdata", "tidyverse", "patchwork"
 #require packages
 lapply(packages,require,character.only=TRUE)
 
-## Set working directory
-setwd("Y:/mbroekman/Monetarisation_Biodiversity_loss/Data_extraction")
-
-## Paths to other directories
-
-#pathRawData <- "/vol/milkunc/mbroekman/Monetarisation_Biodiversity_loss/Raw_data/" # For linux
-pathRawData <- "Y:/mbroekman/Monetarisation_Biodiversity_loss/Raw_data/" # For windows
-
-#pathDerivedData <- "/vol/milkunc/mbroekman/Monetarisation_Biodiversity_loss/Derived_data/" # For linux
-pathDerivedData <- "Y:/mbroekman/Monetarisation_Biodiversity_loss/Derived_data/" # For windows
-
-#pathResults <- "/vol/milkunC/mbroekman/Monetarisation_Biodiversity_loss/Results/" # For linux
-pathResults <- "Y:/mbroekman/Monetarisation_Biodiversity_loss/Results/" # For windows
-
-## different projections
-WGS84Proj<-"+proj=longlat +datum=WGS84 +no_defs +ellps=WGS84 +towgs84=0,0,0"
-mollweideProj<-"+proj=moll +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs"
-
-## Personal API key or token
-IUCN_REDLIST_KEY <- "e9d32e3edfee68de063ee84d71db332da486a5e60a72fc2b5d21c280f544c82e"
-
 ## ------------------------------------------------------------------------------------------------------
 
 ## Load WTP data
-WTP_data <- readRDS(paste0(pathDerivedData, "WTP_data_publication.rds"))
+WTP_data <- readRDS("WTP_data.rds")
 
 ## Number of WTP values
 nrow(WTP_data)
@@ -53,13 +30,13 @@ length(unique(WTP_data$Reference))
 ## Plot geographic distribution of WTP values
 
 ## Make an sf dataframe of data
+WGS84Proj<-"+proj=longlat +datum=WGS84 +no_defs +ellps=WGS84 +towgs84=0,0,0"
 WTP_data_sf <- st_as_sf(WTP_data, coords = c("Longitude", "Latitude"), crs = WGS84Proj)
 
 ## Get map with polygons of countries
 world.sf <- st_as_sf(rnaturalearth::ne_countries(scale = "medium"))
 
 ## Plot locations of WTP values
-png(paste0(pathResults, "Plots/Locations_WTP.png"), width = 17.2, height = 10, unit = "cm", res = 200)
 ggplot() +
   geom_sf(data = world.sf) +
   geom_sf(data = WTP_data_sf, aes(fill = Class), colour = "black", size = 2, shape = 21) +
@@ -79,7 +56,6 @@ ggplot() +
         legend.box.margin = margin(1,2,1,1),
         legend.title = element_blank()) +
   guides(fill = guide_legend(override.aes = list(shape = 21, size = 2)))
-dev.off()
 
 ## Possible values for some variables
 range(WTP_data$Sample_size, na.rm = TRUE)
@@ -213,6 +189,5 @@ elephant <- get_phylopic(uuid)
 elephant_plot <- ggplot() + add_phylopic(elephant, alpha = 1, x = 1, y = 1) + theme_minimal() + theme(panel.border = element_blank(), panel.grid = element_blank(), axis.text = element_blank(), plot.margin = margin(1,1,1,1))
 
 ## Combine panels into one plot
-png(paste0(pathResults, "Plots/Histogram_WTP.png"), width = 17.2, height = 20, unit = "cm", res = 200)
 eagle_plot + elephant_plot + hist_daily_bird + hist_daily_mammal + hist_annual_bird + hist_annual_mammal + hist_once_bird + hist_once_mammal + plot_layout(axis_titles = "collect", nrow = 4, ncol = 2, heights = c(1,3,3,3))
-dev.off()
+
